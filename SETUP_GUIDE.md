@@ -486,6 +486,38 @@ Writing a good skill from scratch requires knowing the frontmatter format, how d
 
 ---
 
+### `/lessons`
+
+**What it does:** Captures what went wrong in a session, why it happened, and what to do differently next time. Writes project-specific lessons to `.claude/lessons.md` in the current project and broadly applicable lessons to `~/.claude/lessons.md` globally.
+
+**Why two files?**
+Some lessons are specific to a codebase — a quirk of the stack, a team convention, a framework gotcha. Others are principles that apply anywhere. Separating them means project lessons travel with the repo (and can be committed so the whole team benefits), while global lessons follow you personally across every project you ever open.
+
+**Why a relevance filter?**
+A lessons file that logs every minor thing becomes noise — Claude stops paying attention to it and so do you. Every candidate lesson must pass three criteria before it's written: it would have saved more than 30 minutes, it's non-obvious, and it's actionable. Anything that doesn't pass gets discarded.
+
+**Why does it ask you a question before capturing?**
+The agents see code, diffs, and findings — but not what happened in your head. Sometimes the real lesson is a wrong assumption you made before writing a single line. The open question at the end captures that.
+
+**When to use it:**
+- After fixing a bug
+- After finishing a feature
+- Automatically at the end of a dev-cycle run (Phase 6)
+
+**How to invoke:**
+```
+/lessons
+```
+To review past lessons:
+```
+/lessons show
+/lessons show global
+```
+
+**What to expect:** Claude asks one open question, then extracts and writes lessons that pass the relevance filter. Reports how many were captured and where they were written. If nothing passes the filter, it says so honestly.
+
+---
+
 ### `/agent-from-skill`
 
 **What it does:** Converts an existing skill into a subagent definition. Takes a skill name, reads the skill, and generates an agent file in `.claude/agents/` that wraps the skill.
@@ -517,6 +549,7 @@ Agents are specialist workers that handle specific tasks in their own context. T
 | `planner` | Plans features, tracks progress. | Read, Glob, Grep, Write, Edit | No Bash/WebFetch — planning from the codebase only, no side effects |
 | `security-scanner` | Scans for secrets and vulnerabilities. Read-only. | Read, Glob, Grep, Bash | No Write/Edit — a scanner should report, never modify |
 | `tdd-developer` | Implements features test-first. | Read, Glob, Grep, Write, Edit, Bash | Full access — needs to write tests, write code, and run both |
+| `lessons-recorder` | Captures lessons from completed work. Writes to project and global lessons files. | Read, Write, Edit, Bash | Needs Write/Edit for lesson files and Bash for git context |
 
 **Why restrict tools per agent?**
 The principle of least privilege — each agent gets only the tools it actually needs. This prevents accidents (a reviewer accidentally editing a file), keeps agents focused, and makes it easier to trust their output. If you find an agent needs a tool it doesn't have, you can add it to the agent's `tools:` frontmatter field.
@@ -537,6 +570,7 @@ Phase 2: TDD          → tdd-developer agent builds it test-first
 Phase 3: Code Review  → code-reviewer agent reviews the changes
 Phase 4: Security     → security-scanner agent checks for vulnerabilities
 Phase 5: E2E Testing  → e2e-tester agent writes end-to-end tests
+Phase 6: Lessons      → lessons-recorder agent captures what was learned
 ```
 
 **Why this sequence?**
@@ -556,12 +590,13 @@ Replace `add a password reset flow` with any feature description.
 
 ### What to expect
 
-1. The Orchestrator announces the workflow and all five phases
+1. The Orchestrator announces the workflow and all six phases
 2. Phase 1 (Plan): A structured task breakdown is presented. You confirm before continuing.
 3. Phase 2 (TDD): The first task is implemented test-first. You confirm before continuing.
 4. Phase 3 (Review): Code review findings are presented. You confirm before continuing.
 5. Phase 4 (Security): Security scan results are presented. You confirm before continuing.
 6. Phase 5 (E2E): End-to-end tests are generated and run.
+7. Phase 6 (Lessons): The lessons-recorder asks you one open question, then extracts and writes lessons from the full cycle to `.claude/lessons.md` and/or `~/.claude/lessons.md`.
 
 ### Important: the workflow is linear, not a loop
 
@@ -595,6 +630,9 @@ Running these five phases manually requires switching between tools, copying con
 | Check plan progress | `/planner status` |
 | Write E2E tests for a feature | `/e2e-testing` |
 | Run the full dev cycle | `/orchestrator dev-cycle <description>` |
+| Capture lessons after a session | `/lessons` |
+| Review project lessons | `/lessons show` |
+| Review global lessons | `/lessons show global` |
 | Create a new skill | `/skill-creator <description>` |
 | Convert a skill to an agent | `/agent-from-skill <skill-name>` |
 

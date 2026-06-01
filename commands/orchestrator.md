@@ -15,7 +15,7 @@ Parse the first word of the arguments as the workflow name. Everything after it 
 
 ---
 
-### `dev-cycle` — Plan → TDD → Review → Security → E2E
+### `dev-cycle` — Plan → TDD → Review → Security → E2E → Lessons
 
 A full development cycle workflow that runs five phases in sequence. Each phase produces output that feeds into the next.
 
@@ -54,6 +54,14 @@ Use the `e2e-tester` subagent to validate the feature end-to-end.
 - Generate E2E tests covering the feature built in Phase 2.
 - Run the tests and report results.
 - Present a summary of test coverage and any failures.
+
+**Phase 6: Lessons**
+Use the `lessons-recorder` subagent to capture what was learned in this dev cycle.
+- Pass a summary of what was built, and any findings from Phases 3, 4, and 5 as context.
+- The agent will ask the user one open question before extracting lessons.
+- It applies a relevance filter — only lessons that are time-saving, non-obvious, and actionable are kept.
+- Project-specific lessons are written to `.claude/lessons.md`; broadly applicable lessons to `~/.claude/lessons.md`.
+- Present a summary of what was captured and where.
 
 ---
 
