@@ -1,0 +1,12 @@
+{
+  "model": "sonnet",
+  "statusLine": {
+    "type": "command",
+    "command": "bash /home/simbamugoz/.claude/statusline.sh"
+  },
+  "theme": "dark",
+  "voiceEnabled": true,
+  "enabledPlugins": {
+    "supabase@claude-plugins-official": true
+  }
+}

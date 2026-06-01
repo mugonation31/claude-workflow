@@ -1,0 +1,25 @@
+# Auth & credentials
+.credentials.json
+
+# Personal conversation data
+history.jsonl
+projects/
+sessions/
+file-history/
+
+# Runtime & cache
+debug/
+backups/
+cache/
+paste-cache/
+shell-snapshots/
+session-env/
+ide/
+tasks/
+plans/
+plugins/
+*.jsonl
+*.json.lock
+.last-*
+stats-cache.json
+mcp-needs-auth-cache.json
