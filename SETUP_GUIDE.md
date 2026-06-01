@@ -562,11 +562,21 @@ The Orchestrator is the most powerful piece of this setup. It chains all five ag
 
 ### What it does
 
-`/orchestrator dev-cycle <feature description>` runs a full five-phase development cycle, pausing between each phase to let you review and confirm before continuing:
+The orchestrator has three workflows, each suited to a different situation:
+
+| Workflow | When to use | Phases |
+|----------|------------|--------|
+| `dev-cycle` | Starting a new feature from scratch | Plan → TDD → Review → Security → E2E → Lessons |
+| `continue` | Picking up the next task after a dev-cycle run | TDD → Review → Security → E2E → Lessons |
+| `bug-fix` | Fixing a known bug | Reproduce → Fix → Review → Security → E2E → Lessons |
+
+### `dev-cycle`
+
+`/orchestrator dev-cycle <feature description>` runs a full six-phase development cycle, pausing between each phase to let you review and confirm before continuing:
 
 ```
 Phase 1: Plan         → planner agent designs the feature tasks
-Phase 2: TDD          → tdd-developer agent builds it test-first
+Phase 2: TDD          → tdd-developer agent builds the first task test-first
 Phase 3: Code Review  → code-reviewer agent reviews the changes
 Phase 4: Security     → security-scanner agent checks for vulnerabilities
 Phase 5: E2E Testing  → e2e-tester agent writes end-to-end tests
@@ -584,19 +594,26 @@ Each phase feeds the next in a deliberate order:
 
 ```
 /orchestrator dev-cycle add a password reset flow
+/orchestrator continue
+/orchestrator bug-fix users can't log in after password reset
 ```
-
-Replace `add a password reset flow` with any feature description.
 
 ### What to expect
 
+**dev-cycle:**
 1. The Orchestrator announces the workflow and all six phases
 2. Phase 1 (Plan): A structured task breakdown is presented. You confirm before continuing.
 3. Phase 2 (TDD): The first task is implemented test-first. You confirm before continuing.
 4. Phase 3 (Review): Code review findings are presented. You confirm before continuing.
 5. Phase 4 (Security): Security scan results are presented. You confirm before continuing.
 6. Phase 5 (E2E): End-to-end tests are generated and run.
-7. Phase 6 (Lessons): The lessons-recorder asks you one open question, then extracts and writes lessons from the full cycle to `.claude/lessons.md` and/or `~/.claude/lessons.md`.
+7. Phase 6 (Lessons): The lessons-recorder asks one open question, then captures lessons to `.claude/lessons.md` and/or `~/.claude/lessons.md`.
+
+**continue:**
+Same as dev-cycle phases 2–6, but starts by reading your existing plan and picking the next unblocked task. If all tasks are already complete it tells you so and stops. Run it repeatedly until the feature is fully implemented.
+
+**bug-fix:**
+Phase 1 (Reproduce & Fix): The tdd-developer writes a failing test that proves the bug exists, then fixes it — test must come before code, no exceptions. Phases 2–5 are the same quality loop as dev-cycle. Phase 5 (E2E) focuses on regression testing — confirming the fix didn't break anything else.
 
 ### Important: the workflow is linear, not a loop
 
@@ -629,7 +646,9 @@ Running these five phases manually requires switching between tools, copying con
 | Plan a feature | `/planner add <description>` |
 | Check plan progress | `/planner status` |
 | Write E2E tests for a feature | `/e2e-testing` |
-| Run the full dev cycle | `/orchestrator dev-cycle <description>` |
+| Start a new feature | `/orchestrator dev-cycle <description>` |
+| Continue next task in a feature | `/orchestrator continue` |
+| Fix a bug | `/orchestrator bug-fix <bug description>` |
 | Capture lessons after a session | `/lessons` |
 | Review project lessons | `/lessons show` |
 | Review global lessons | `/lessons show global` |
