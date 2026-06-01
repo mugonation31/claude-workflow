@@ -486,6 +486,33 @@ Writing a good skill from scratch requires knowing the frontmatter format, how d
 
 ---
 
+### `/git-workflow`
+
+**What it does:** Suggests commit messages, PR descriptions, and branch names following the [Conventional Commits](https://www.conventionalcommits.org) standard. Has three modes: `commit`, `pr`, and `branch`.
+
+**Why Conventional Commits?**
+Free-form commit messages like "fixed stuff" or "updates" are useless in git history. Conventional Commits give every message a type (`feat`, `fix`, `refactor`, etc.), an optional scope, and an imperative subject line. This makes the history readable, makes changelogs generatable, and makes it immediately clear what kind of change something was without reading the diff.
+
+**Why does it show commands instead of running them?**
+You should always review what's being committed before it's committed. Showing you the command means you see exactly what will happen, you can edit the message if you disagree with the suggestion, and nothing goes into your git history without your explicit approval. This is especially important before pushing — the skill never touches `git push`.
+
+**When to use it:**
+- After finishing a piece of work and you're ready to commit
+- Before opening a PR and you want a well-structured description
+- When starting a new branch and you want a clean, consistent name
+
+**How to invoke:**
+```
+/git-workflow              ← suggest a commit message for current changes
+/git-workflow commit       ← same as above
+/git-workflow pr           ← suggest a PR title and description
+/git-workflow branch add password reset flow  ← suggest a branch name
+```
+
+**What to expect:** Claude reads your diff, picks the right commit type and explains why, writes a subject line and body, then shows you the exact `git commit -m "..."` or `gh pr create` command to run yourself. It never runs git commands for you.
+
+---
+
 ### `/lessons`
 
 **What it does:** Captures what went wrong in a session, why it happened, and what to do differently next time. Writes project-specific lessons to `.claude/lessons.md` in the current project and broadly applicable lessons to `~/.claude/lessons.md` globally.
@@ -550,6 +577,7 @@ Agents are specialist workers that handle specific tasks in their own context. T
 | `security-scanner` | Scans for secrets and vulnerabilities. Read-only. | Read, Glob, Grep, Bash | No Write/Edit — a scanner should report, never modify |
 | `tdd-developer` | Implements features test-first. | Read, Glob, Grep, Write, Edit, Bash | Full access — needs to write tests, write code, and run both |
 | `lessons-recorder` | Captures lessons from completed work. Writes to project and global lessons files. | Read, Write, Edit, Bash | Needs Write/Edit for lesson files and Bash for git context |
+| `git-assistant` | Suggests commit messages, PR descriptions, and branch names. Never runs git commands. | Read, Bash | Read-only git access — Bash for status/diff/log, never for commit/push |
 
 **Why restrict tools per agent?**
 The principle of least privilege — each agent gets only the tools it actually needs. This prevents accidents (a reviewer accidentally editing a file), keeps agents focused, and makes it easier to trust their output. If you find an agent needs a tool it doesn't have, you can add it to the agent's `tools:` frontmatter field.
@@ -649,6 +677,9 @@ Running these five phases manually requires switching between tools, copying con
 | Start a new feature | `/orchestrator dev-cycle <description>` |
 | Continue next task in a feature | `/orchestrator continue` |
 | Fix a bug | `/orchestrator bug-fix <bug description>` |
+| Suggest a commit message | `/git-workflow` |
+| Suggest a PR title and description | `/git-workflow pr` |
+| Suggest a branch name | `/git-workflow branch <description>` |
 | Capture lessons after a session | `/lessons` |
 | Review project lessons | `/lessons show` |
 | Review global lessons | `/lessons show global` |
